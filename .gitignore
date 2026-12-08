@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+.vite
+*.tsbuildinfo
+
+# 로컬 참고용 레거시 스크립트 (저장소에는 포함하지 않음)
+*복사본*
