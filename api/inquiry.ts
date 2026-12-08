@@ -1,9 +1,13 @@
 export const config = { runtime: 'edge' };
 
 const MAX_MESSAGE_LENGTH = 1500;
+const MAX_NAME_LENGTH = 80;
+const MAX_COMPANY_LENGTH = 120;
+const MAX_EMAIL_LENGTH = 160;
 const MAX_CONTACT_LENGTH = 120;
 const MAX_CONTEXT_LENGTH = 300;
 const TELEGRAM_TIMEOUT_MS = 10_000;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function jsonResponse(body: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -76,21 +80,37 @@ export default async function handler(request: Request): Promise<Response> {
   }
 
   const category = readString(payload, 'category', 40) || '기타';
-  const message = readString(payload, 'message', MAX_MESSAGE_LENGTH);
+  const name = readString(payload, 'name', MAX_NAME_LENGTH);
+  const company = readString(payload, 'company', MAX_COMPANY_LENGTH);
+  const email = readString(payload, 'email', MAX_EMAIL_LENGTH);
   const contact = readString(payload, 'contact', MAX_CONTACT_LENGTH);
+  const message = readString(payload, 'message', MAX_MESSAGE_LENGTH);
   const context = readString(payload, 'context', MAX_CONTEXT_LENGTH);
 
+  if (!name) {
+    return jsonResponse({ ok: false, error: '이름을 입력해 주세요.' }, 400);
+  }
+  if (!EMAIL_PATTERN.test(email)) {
+    return jsonResponse({ ok: false, error: '답변 받을 이메일 주소가 올바르지 않습니다.' }, 400);
+  }
   if (message.length < 5) {
     return jsonResponse({ ok: false, error: '문의 내용을 5자 이상 입력해 주세요.' }, 400);
   }
 
-  const lines = ['[SecuDecode 문의]', `분류: ${category}`, '', message];
+  const lines = [
+    '[SecuDecode 문의]',
+    `분류: ${category}`,
+    `이름: ${name}`,
+    `회사/소속: ${company || '-'}`,
+    `이메일: ${email}`,
+  ];
   if (contact) {
-    lines.push('', `회신: ${contact}`);
+    lines.push(`연락처: ${contact}`);
   }
   if (context) {
     lines.push(`컨텍스트: ${context}`);
   }
+  lines.push('', message);
   const text = lines.join('\n').slice(0, 3900);
 
   try {

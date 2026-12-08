@@ -5,6 +5,7 @@ import type { Notify } from '../types';
 import { Modal } from './Modal';
 
 const CATEGORIES = ['기능 문의', '버그 신고', '보안 이슈', '기타'] as const;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type InquiryCategory = (typeof CATEGORIES)[number];
 
@@ -33,21 +34,46 @@ function isSuccessPayload(payload: unknown): boolean {
 
 export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
   const [category, setCategory] = useState<InquiryCategory>('기능 문의');
-  const [message, setMessage] = useState('');
+  const [name, setName] = useState('');
+  const [company, setCompany] = useState('');
+  const [email, setEmail] = useState('');
   const [contact, setContact] = useState('');
+  const [message, setMessage] = useState('');
   const [includeContext, setIncludeContext] = useState(true);
   const [website, setWebsite] = useState('');
   const [sending, setSending] = useState(false);
 
   const buildInquiryText = (): string => {
-    const context = includeContext
-      ? `\n\n---\n앱: SecuDecode SOC Workstation v1.0\n페이지: ${window.location.origin}${window.location.pathname}`
-      : '';
-    const reply = contact.trim() ? `\n회신 연락처: ${contact.trim()}` : '';
-    return `[SecuDecode ${category}]\n\n${message.trim()}${reply}${context}`;
+    const lines = [
+      `[SecuDecode ${category}]`,
+      '',
+      message.trim(),
+      '',
+      `이름: ${name.trim()}`,
+      `회사/소속: ${company.trim() || '-'}`,
+      `이메일: ${email.trim()}`,
+    ];
+    if (contact.trim()) {
+      lines.push(`연락처: ${contact.trim()}`);
+    }
+    if (includeContext) {
+      lines.push(
+        `앱: SecuDecode SOC Workstation v1.0`,
+        `페이지: ${window.location.origin}${window.location.pathname}`,
+      );
+    }
+    return lines.join('\n');
   };
 
   const handleSubmit = async () => {
+    if (!name.trim()) {
+      notify('이름을 입력해 주세요.', 'warning');
+      return;
+    }
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      notify('답변 받을 이메일 주소를 정확히 입력해 주세요.', 'warning');
+      return;
+    }
     if (message.trim().length < 5) {
       notify('문의 내용을 5자 이상 입력해 주세요.', 'warning');
       return;
@@ -60,8 +86,11 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           category,
-          message: message.trim(),
+          name: name.trim(),
+          company: company.trim(),
+          email: email.trim(),
           contact: contact.trim(),
+          message: message.trim(),
           context: includeContext
             ? `SecuDecode SOC Workstation v1.0 / ${window.location.origin}${window.location.pathname}`
             : '',
@@ -80,6 +109,10 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
       }
 
       notify('문의가 관리자에게 전송되었습니다.', 'success');
+      setName('');
+      setCompany('');
+      setEmail('');
+      setContact('');
       setMessage('');
       onClose();
     } catch {
@@ -156,13 +189,58 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
           </label>
 
           <label className="flex flex-col gap-1.5 text-xs">
-            <span className="font-medium text-slate-300">회신 연락처 (선택)</span>
+            <span className="font-medium text-slate-300">
+              이름 <span className="text-rose-400">*</span>
+            </span>
+            <input
+              type="text"
+              value={name}
+              maxLength={80}
+              autoComplete="name"
+              required
+              onChange={(event) => setName(event.target.value)}
+              placeholder="이름"
+              className="rounded-lg border border-soc-border bg-soc-bg px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-500"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-xs">
+            <span className="font-medium text-slate-300">회사명 / 소속</span>
+            <input
+              type="text"
+              value={company}
+              maxLength={120}
+              autoComplete="organization"
+              onChange={(event) => setCompany(event.target.value)}
+              placeholder="회사명 또는 소속 (선택)"
+              className="rounded-lg border border-soc-border bg-soc-bg px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-500"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-xs">
+            <span className="font-medium text-slate-300">
+              이메일 <span className="text-rose-400">*</span>
+            </span>
+            <input
+              type="email"
+              value={email}
+              maxLength={160}
+              autoComplete="email"
+              required
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="답변 받을 이메일 주소"
+              className="rounded-lg border border-soc-border bg-soc-bg px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-500"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-xs sm:col-span-2">
+            <span className="font-medium text-slate-300">추가 연락처 (선택)</span>
             <input
               type="text"
               value={contact}
               maxLength={120}
               onChange={(event) => setContact(event.target.value)}
-              placeholder="이메일 또는 텔레그램 ID"
+              placeholder="텔레그램 ID 또는 전화번호"
               className="rounded-lg border border-soc-border bg-soc-bg px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-500"
             />
           </label>
