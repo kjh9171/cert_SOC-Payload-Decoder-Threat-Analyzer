@@ -6,5 +6,10 @@ dist-ssr
 .vite
 *.tsbuildinfo
 
+# 비밀값이 담긴 환경 파일
+.env
+.env.*
+!.env.example
+
 # 로컬 참고용 레거시 스크립트 (저장소에는 포함하지 않음)
 *복사본*

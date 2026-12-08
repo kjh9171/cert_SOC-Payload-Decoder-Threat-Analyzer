@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { Copy, ExternalLink, MessageSquare, Send, ShieldCheck } from 'lucide-react';
+import { Copy, Loader2, Send, ShieldCheck } from 'lucide-react';
 import { copyText } from '../utils/metrics';
 import type { Notify } from '../types';
 import { Modal } from './Modal';
-
-const ADMIN_TELEGRAM_CHAT_ID = '7220628007';
 
 const CATEGORIES = ['기능 문의', '버그 신고', '보안 이슈', '기타'] as const;
 
@@ -16,37 +14,82 @@ interface InquiryModalProps {
   notify: Notify;
 }
 
+function readErrorMessage(payload: unknown): string | null {
+  if (typeof payload === 'object' && payload !== null && 'error' in payload) {
+    const value = (payload as { error?: unknown }).error;
+    return typeof value === 'string' ? value : null;
+  }
+  return null;
+}
+
+function isSuccessPayload(payload: unknown): boolean {
+  return (
+    typeof payload === 'object' &&
+    payload !== null &&
+    'ok' in payload &&
+    (payload as { ok?: unknown }).ok === true
+  );
+}
+
 export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
   const [category, setCategory] = useState<InquiryCategory>('기능 문의');
   const [message, setMessage] = useState('');
   const [contact, setContact] = useState('');
   const [includeContext, setIncludeContext] = useState(true);
+  const [website, setWebsite] = useState('');
+  const [sending, setSending] = useState(false);
 
-  const buildInquiry = (): string => {
+  const buildInquiryText = (): string => {
     const context = includeContext
-      ? `\n\n---\n앱: SecuDecode SOC Workstation v1.0\n페이지: ${window.location.href}`
+      ? `\n\n---\n앱: SecuDecode SOC Workstation v1.0\n페이지: ${window.location.origin}${window.location.pathname}`
       : '';
     const reply = contact.trim() ? `\n회신 연락처: ${contact.trim()}` : '';
     return `[SecuDecode ${category}]\n\n${message.trim()}${reply}${context}`;
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (message.trim().length < 5) {
       notify('문의 내용을 5자 이상 입력해 주세요.', 'warning');
       return;
     }
 
-    const inquiry = buildInquiry();
-    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(
-      'https://github.com/kjh9171/cert_SOC-Payload-Decoder-Threat-Analyzer',
-    )}&text=${encodeURIComponent(inquiry)}`;
+    setSending(true);
+    try {
+      const response = await fetch('/api/inquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          category,
+          message: message.trim(),
+          contact: contact.trim(),
+          context: includeContext
+            ? `SecuDecode SOC Workstation v1.0 / ${window.location.origin}${window.location.pathname}`
+            : '',
+          website,
+        }),
+      });
 
-    const opened = window.open(shareUrl, '_blank', 'noopener,noreferrer');
-    if (!opened) {
-      notify('팝업이 차단되었습니다. 문의 문구를 복사해 텔레그램에 직접 전송해 주세요.', 'warning');
-      return;
+      const payload: unknown = await response.json().catch(() => null);
+
+      if (!response.ok || !isSuccessPayload(payload)) {
+        notify(
+          readErrorMessage(payload) ?? '문의 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+          'error',
+        );
+        return;
+      }
+
+      notify('문의가 관리자에게 전송되었습니다.', 'success');
+      setMessage('');
+      onClose();
+    } catch {
+      notify(
+        '네트워크 오류로 문의를 전송하지 못했습니다. 문의 문구를 복사해 직접 전달해 주세요.',
+        'error',
+      );
+    } finally {
+      setSending(false);
     }
-    notify('텔레그램 공유 창을 열었습니다. 관리자 채팅을 선택해 전송해 주세요.', 'info');
   };
 
   const handleCopy = async () => {
@@ -54,17 +97,9 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
       notify('복사할 문의 내용을 먼저 입력해 주세요.', 'warning');
       return;
     }
-    const copied = await copyText(buildInquiry());
+    const copied = await copyText(buildInquiryText());
     notify(
       copied ? '문의 문구가 클립보드에 복사되었습니다.' : '클립보드 복사에 실패했습니다.',
-      copied ? 'success' : 'error',
-    );
-  };
-
-  const handleCopyChatId = async () => {
-    const copied = await copyText(ADMIN_TELEGRAM_CHAT_ID);
-    notify(
-      copied ? '관리자 텔레그램 채팅 ID를 복사했습니다.' : '클립보드 복사에 실패했습니다.',
       copied ? 'success' : 'error',
     );
   };
@@ -74,14 +109,15 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
       open={open}
       onClose={onClose}
       title="관리자에게 문의하기"
-      subtitle="작성한 문의는 텔레그램 공유 창을 통해 관리자에게 전달됩니다."
+      subtitle="작성한 문의는 보안 릴레이를 거쳐 관리자 텔레그램으로 전달됩니다."
       maxWidthClass="max-w-xl"
       footer={
         <>
           <button
             type="button"
             onClick={handleCopy}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+            disabled={sending}
+            className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             문의 문구 복사
@@ -89,10 +125,15 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
           <button
             type="button"
             onClick={handleSubmit}
-            className="flex items-center gap-1.5 rounded-lg bg-cyan-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-cyan-500"
+            disabled={sending}
+            className="flex items-center gap-1.5 rounded-lg bg-cyan-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <Send className="h-3.5 w-3.5" aria-hidden="true" />
-            텔레그램으로 보내기
+            {sending ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Send className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            {sending ? '전송 중...' : '관리자에게 보내기'}
           </button>
         </>
       }
@@ -148,45 +189,28 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
             onChange={(event) => setIncludeContext(event.target.checked)}
             className="mt-0.5 rounded border-slate-600 bg-slate-800 text-cyan-500"
           />
-          <span>앱 버전과 현재 페이지 주소를 문의에 함께 첨부합니다.</span>
+          <span>앱 버전과 현재 페이지 경로를 문의에 함께 첨부합니다.</span>
         </label>
 
-        <div className="flex flex-col gap-2 rounded-lg border border-cyan-500/30 bg-cyan-950/30 p-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-cyan-300">
-            <MessageSquare className="h-4 w-4" aria-hidden="true" />
-            관리자 텔레그램 채팅 ID
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <code className="rounded border border-cyan-500/30 bg-soc-bg px-2 py-1 font-mono text-xs text-cyan-200">
-              {ADMIN_TELEGRAM_CHAT_ID}
-            </code>
-            <button
-              type="button"
-              onClick={handleCopyChatId}
-              className="flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-300 transition hover:bg-slate-700"
-            >
-              <Copy className="h-3 w-3" aria-hidden="true" />
-              복사
-            </button>
-            <a
-              href={`https://t.me/share/url?url=${encodeURIComponent(
-                'https://github.com/kjh9171/cert_SOC-Payload-Decoder-Threat-Analyzer',
-              )}`}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-300 transition hover:bg-slate-700"
-            >
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              텔레그램 열기
-            </a>
-          </div>
+        {/* 허니팟: 스팸 봇만 채우는 숨김 필드 */}
+        <div className="hidden" aria-hidden="true">
+          <label>
+            웹사이트
+            <input
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(event) => setWebsite(event.target.value)}
+            />
+          </label>
         </div>
 
         <div className="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-950/30 p-3 text-[11px] leading-relaxed text-emerald-200/90">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
-            보안을 위해 텔레그램 봇 토큰은 앱에 포함하지 않습니다. 문의 내용은 텔레그램 앱에서
-            관리자 채팅을 선택해 전송됩니다. 민감한 페이로드 원문은 문의에 첨부하지 마세요.
+            봇 토큰과 관리자 채팅 ID는 브라우저에 전달되지 않습니다. 문의 내용은 서버리스 릴레이를
+            통해서만 텔레그램으로 전송됩니다. 민감한 페이로드 원문은 문의에 첨부하지 마세요.
           </span>
         </div>
       </div>
