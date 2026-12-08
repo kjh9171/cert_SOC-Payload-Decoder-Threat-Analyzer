@@ -28,6 +28,10 @@ function readString(source: Record<string, unknown>, key: string, maxLength: num
   return typeof value === 'string' ? value.slice(0, maxLength).trim() : '';
 }
 
+function readLine(source: Record<string, unknown>, key: string, maxLength: number): string {
+  return readString(source, key, maxLength).replace(/\s+/g, ' ').trim();
+}
+
 function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get('origin');
   if (!origin) {
@@ -79,13 +83,13 @@ export default async function handler(request: Request): Promise<Response> {
     return jsonResponse({ ok: true }, 200);
   }
 
-  const category = readString(payload, 'category', 40) || '기타';
-  const name = readString(payload, 'name', MAX_NAME_LENGTH);
-  const company = readString(payload, 'company', MAX_COMPANY_LENGTH);
-  const email = readString(payload, 'email', MAX_EMAIL_LENGTH);
-  const contact = readString(payload, 'contact', MAX_CONTACT_LENGTH);
+  const category = readLine(payload, 'category', 40) || '기타';
+  const name = readLine(payload, 'name', MAX_NAME_LENGTH);
+  const company = readLine(payload, 'company', MAX_COMPANY_LENGTH);
+  const email = readLine(payload, 'email', MAX_EMAIL_LENGTH);
+  const contact = readLine(payload, 'contact', MAX_CONTACT_LENGTH);
   const message = readString(payload, 'message', MAX_MESSAGE_LENGTH);
-  const context = readString(payload, 'context', MAX_CONTEXT_LENGTH);
+  const context = readLine(payload, 'context', MAX_CONTEXT_LENGTH);
 
   if (!name) {
     return jsonResponse({ ok: false, error: '이름을 입력해 주세요.' }, 400);
