@@ -142,7 +142,7 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
       open={open}
       onClose={onClose}
       title="관리자에게 문의하기"
-      subtitle="작성한 문의는 보안 릴레이를 거쳐 관리자 텔레그램으로 전달됩니다."
+      subtitle="작성한 문의는 관리자 텔레그램으로 전달됩니다."
       maxWidthClass="max-w-lg"
       footer={
         <>
