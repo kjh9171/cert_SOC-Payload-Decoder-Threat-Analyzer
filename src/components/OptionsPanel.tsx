@@ -38,7 +38,7 @@ const CHECKBOX_ROW = 'flex cursor-pointer items-center gap-2 text-xs text-slate-
 const RADIO_LABEL = 'flex cursor-pointer items-center gap-1.5 text-xs text-slate-600';
 
 const SECTION_TITLE = 'text-xs font-semibold text-slate-700';
-const SECTION_HINT = 'font-mono text-[10px] text-slate-400';
+const SECTION_HINT = 'font-mono text-[10px] text-slate-500';
 
 export function OptionsPanel({
   tab,
@@ -114,6 +114,7 @@ export function OptionsPanel({
                   <input
                     type="radio"
                     name="null-byte-mode"
+                    value={mode}
                     checked={packetOptions.nullByte === mode}
                     onChange={() => onPacketOptionsChange({ ...packetOptions, nullByte: mode })}
                     className="accent-teal-700"
@@ -157,6 +158,7 @@ export function OptionsPanel({
                   <input
                     type="radio"
                     name="url-charset"
+                    value={charset}
                     checked={urlCharset === charset}
                     onChange={() => onUrlCharsetChange(charset)}
                     className="accent-teal-700"
@@ -189,7 +191,7 @@ export function OptionsPanel({
               반복 디코딩 · 최대 10회
             </button>
             <button type="button" onClick={() => onAction('url-encode')} className={SECONDARY_BUTTON}>
-              URL 인코딩
+              URL 인코딩 (UTF-8)
             </button>
           </div>
         </div>
@@ -210,6 +212,7 @@ export function OptionsPanel({
                   <input
                     type="radio"
                     name="base64-charset"
+                    value={charset}
                     checked={base64Charset === charset}
                     onChange={() => onBase64CharsetChange(charset)}
                     className="accent-teal-700"
@@ -233,7 +236,7 @@ export function OptionsPanel({
               onClick={() => onAction('base64-encode')}
               className={SECONDARY_BUTTON}
             >
-              Base64 인코딩
+              Base64 인코딩 (UTF-8)
             </button>
           </div>
         </div>
@@ -255,7 +258,7 @@ export function OptionsPanel({
               Hex → 텍스트
             </button>
             <button type="button" onClick={() => onAction('hex-encode')} className={SECONDARY_BUTTON}>
-              텍스트 → Hex
+              텍스트 → Hex (UTF-8)
             </button>
             <button
               type="button"

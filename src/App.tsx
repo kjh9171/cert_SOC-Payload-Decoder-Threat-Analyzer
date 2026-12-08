@@ -359,7 +359,7 @@ function App() {
           <TabBar activeTab={tab} onChange={setTab} />
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[11px] font-medium text-slate-400">샘플</span>
+            <span className="mr-1 text-[11px] font-medium text-slate-500">샘플</span>
             {PRESETS[tab].map((preset) => (
               <button
                 key={preset.id}
@@ -408,7 +408,7 @@ function App() {
             <button
               type="button"
               onClick={handleResetAll}
-              className="flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              className="flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               초기화
@@ -482,7 +482,7 @@ function App() {
                     style={{ width: `${inputUsagePercent}%` }}
                   />
                 </div>
-                <span className="font-mono text-[10px] text-slate-400">
+                <span className="font-mono text-[10px] text-slate-500">
                   {inputUsagePercent.toFixed(1)}% / 2MB
                 </span>
               </div>
@@ -524,9 +524,9 @@ function App() {
       </main>
 
       <footer className="mx-auto w-full max-w-[1440px] px-4 pb-5 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-soc-border pt-3 text-[11px] text-slate-400">
-          <span>SecuDecode SOC Workstation · 분석은 브라우저 메모리에서만 수행됩니다.</span>
-          <span className="font-mono">local-only · v1.0</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-soc-border pt-3 text-[11px] text-slate-500">
+          <span>© 2026 SecuDecode. All rights reserved.</span>
+          <span className="font-mono">Local-only processing · v1.0</span>
         </div>
       </footer>
 

@@ -98,7 +98,7 @@ export function HelpModal({ open, onClose, onOpenInquiry }: HelpModalProps) {
           <ol className="divide-y divide-soc-border">
             {STEPS.map((step, index) => (
               <li key={step} className="flex items-start gap-3 py-2.5">
-                <span className="font-mono text-[11px] text-slate-400">
+                <span className="font-mono text-[11px] text-slate-500">
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <span className="text-xs leading-relaxed text-slate-600">{step}</span>

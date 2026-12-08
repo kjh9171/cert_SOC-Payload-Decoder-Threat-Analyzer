@@ -18,7 +18,7 @@ export function Header({ onOpenHelp, onOpenInquiry }: HeaderProps) {
               <h1 className="text-[15px] font-semibold tracking-tight text-slate-900">
                 SecuDecode
               </h1>
-              <span className="font-mono text-[10px] text-slate-400">SOC WORKSTATION</span>
+              <span className="font-mono text-[10px] text-slate-500">SOC WORKSTATION</span>
             </div>
             <p className="hidden text-[11px] text-slate-500 sm:block">
               페이로드 디코딩 · 위협 시그니처 · IoC 분석

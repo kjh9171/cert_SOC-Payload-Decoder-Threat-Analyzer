@@ -46,7 +46,7 @@ export function TabBar({ activeTab, onChange }: TabBarProps) {
           >
             <Icon className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{tab.label}</span>
-            <span className="hidden font-mono text-[10px] font-normal text-slate-400 xl:inline">
+            <span className="hidden font-mono text-[10px] font-normal text-slate-500 xl:inline">
               {tab.hint}
             </span>
           </button>
