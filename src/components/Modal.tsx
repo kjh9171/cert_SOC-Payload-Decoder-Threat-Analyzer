@@ -46,20 +46,20 @@ export function Modal({
           onClose();
         }
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${maxWidthClass} rounded-xl border border-soc-border bg-soc-panel p-0 text-slate-200 shadow-2xl`}
+      className={`m-auto w-[calc(100%-2rem)] ${maxWidthClass} rounded-xl border border-soc-border bg-soc-panel p-0 text-slate-800 shadow-2xl`}
     >
       <div className="flex items-start justify-between gap-3 border-b border-soc-border px-5 py-4">
         <div>
-          <h2 id={titleId} className="text-base font-bold text-white">
+          <h2 id={titleId} className="text-base font-bold text-slate-900">
             {title}
           </h2>
-          {subtitle ? <p className="mt-1 text-xs text-slate-400">{subtitle}</p> : null}
+          {subtitle ? <p className="mt-1 text-xs text-slate-500">{subtitle}</p> : null}
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="팝업 닫기"
-          className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-400 transition hover:bg-slate-700 hover:text-white"
+          className="rounded-lg border border-slate-300 bg-white p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

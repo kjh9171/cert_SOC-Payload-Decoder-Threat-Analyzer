@@ -28,18 +28,17 @@ interface OptionsPanelProps {
 }
 
 const PRIMARY_BUTTON =
-  'rounded-lg bg-cyan-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-cyan-500';
+  'rounded-md bg-slate-900 px-3 py-2 text-xs font-medium text-white transition hover:bg-slate-800';
 const SECONDARY_BUTTON =
-  'rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700';
+  'rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50';
 const ACCENT_BUTTON =
-  'rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-amber-500';
-const EMERALD_BUTTON =
-  'rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500';
+  'rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 transition hover:bg-amber-100';
 
-const CHECKBOX_ROW =
-  'flex cursor-pointer items-center gap-2 rounded border border-soc-border bg-soc-bg p-2 text-xs';
+const CHECKBOX_ROW = 'flex cursor-pointer items-center gap-2 text-xs text-slate-600';
+const RADIO_LABEL = 'flex cursor-pointer items-center gap-1.5 text-xs text-slate-600';
 
-const RADIO_LABEL = 'flex cursor-pointer items-center gap-1.5 text-xs';
+const SECTION_TITLE = 'text-xs font-semibold text-slate-700';
+const SECTION_HINT = 'font-mono text-[10px] text-slate-400';
 
 export function OptionsPanel({
   tab,
@@ -54,17 +53,15 @@ export function OptionsPanel({
   onAction,
 }: OptionsPanelProps) {
   return (
-    <div className="rounded-lg border border-soc-border bg-soc-card p-3.5">
+    <div className="border-t border-soc-border pt-3">
       {tab === 'packet' ? (
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-              Packet Hex Dump Extractor
-            </h3>
-            <span className="text-[11px] text-slate-400">Wireshark / tcpdump / IPS</span>
+            <h3 className={SECTION_TITLE}>패킷 Hex 정제</h3>
+            <span className={SECTION_HINT}>wireshark / tcpdump / ips</span>
           </div>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
             <label className={CHECKBOX_ROW}>
               <input
                 type="checkbox"
@@ -72,7 +69,7 @@ export function OptionsPanel({
                 onChange={(event) =>
                   onPacketOptionsChange({ ...packetOptions, replaceA0: event.target.checked })
                 }
-                className="rounded border-slate-600 bg-slate-800 text-cyan-500"
+                className="accent-teal-700"
               />
               <span>A0(NBSP) → 20(Space)</span>
             </label>
@@ -86,7 +83,7 @@ export function OptionsPanel({
                     normalizeLineBreaks: event.target.checked,
                   })
                 }
-                className="rounded border-slate-600 bg-slate-800 text-cyan-500"
+                className="accent-teal-700"
               />
               <span>0A / 0D 개행 → 공백</span>
             </label>
@@ -100,12 +97,12 @@ export function OptionsPanel({
                     collapseSpaces: event.target.checked,
                   })
                 }
-                className="rounded border-slate-600 bg-slate-800 text-cyan-500"
+                className="accent-teal-700"
               />
               <span>연속 공백 단일화</span>
             </label>
-            <div className="flex flex-wrap items-center gap-3 rounded border border-soc-border bg-soc-bg p-2">
-              <span className="text-xs text-slate-400">Null(00):</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-xs text-slate-500">Null(00)</span>
               {(
                 [
                   ['strip', '제거'],
@@ -119,7 +116,7 @@ export function OptionsPanel({
                     name="null-byte-mode"
                     checked={packetOptions.nullByte === mode}
                     onChange={() => onPacketOptionsChange({ ...packetOptions, nullByte: mode })}
-                    className="text-cyan-500"
+                    className="accent-teal-700"
                   />
                   <span>{label}</span>
                 </label>
@@ -148,14 +145,12 @@ export function OptionsPanel({
       {tab === 'url' ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-              URL / Charset Codec
-            </h3>
+            <h3 className={SECTION_TITLE}>URL / 문자셋</h3>
             <div className="flex items-center gap-3">
               {(
                 [
                   ['utf-8', 'UTF-8'],
-                  ['euc-kr', 'EUC-KR (2Byte 한글)'],
+                  ['euc-kr', 'EUC-KR'],
                 ] as const
               ).map(([charset, label]) => (
                 <label key={charset} className={RADIO_LABEL}>
@@ -164,24 +159,22 @@ export function OptionsPanel({
                     name="url-charset"
                     checked={urlCharset === charset}
                     onChange={() => onUrlCharsetChange(charset)}
-                    className="text-cyan-500"
+                    className="accent-teal-700"
                   />
-                  <span className={charset === 'euc-kr' ? 'font-medium text-amber-300' : ''}>
-                    {label}
-                  </span>
+                  <span className={charset === 'euc-kr' ? 'text-amber-700' : ''}>{label}</span>
                 </label>
               ))}
             </div>
           </div>
 
-          <label className={`${CHECKBOX_ROW} w-full`}>
+          <label className={CHECKBOX_ROW}>
             <input
               type="checkbox"
               checked={plusAsSpace}
               onChange={(event) => onPlusAsSpaceChange(event.target.checked)}
-              className="rounded border-slate-600 bg-slate-800 text-cyan-500"
+              className="accent-teal-700"
             />
-            <span>'+' 기호를 공백으로 치환 (Form URL Encoding)</span>
+            <span>'+' 기호를 공백으로 치환 (form url encoding)</span>
           </label>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -193,7 +186,7 @@ export function OptionsPanel({
               onClick={() => onAction('url-recursive')}
               className={ACCENT_BUTTON}
             >
-              반복 디코딩 (Max 10)
+              반복 디코딩 · 최대 10회
             </button>
             <button type="button" onClick={() => onAction('url-encode')} className={SECONDARY_BUTTON}>
               URL 인코딩
@@ -205,9 +198,7 @@ export function OptionsPanel({
       {tab === 'base64' ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-              Base64 Codec
-            </h3>
+            <h3 className={SECTION_TITLE}>Base64</h3>
             <div className="flex items-center gap-3">
               {(
                 [
@@ -221,7 +212,7 @@ export function OptionsPanel({
                     name="base64-charset"
                     checked={base64Charset === charset}
                     onChange={() => onBase64CharsetChange(charset)}
-                    className="text-cyan-500"
+                    className="accent-teal-700"
                   />
                   <span>{label}</span>
                 </label>
@@ -251,15 +242,13 @@ export function OptionsPanel({
       {tab === 'codec' ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-              Hex / CharCode Converter
-            </h3>
-            <span className="text-[11px] text-slate-400">정적 파서 · 동적 실행 없음</span>
+            <h3 className={SECTION_TITLE}>Hex / CharCode</h3>
+            <span className={SECTION_HINT}>static parser</span>
           </div>
-          <p className="text-[11px] leading-relaxed text-slate-400">
-            <code className="font-mono text-slate-300">String.fromCharCode(115, 99...)</code>,{' '}
-            <code className="font-mono text-slate-300">CHAR(65)+CHAR(66)</code>, 쉼표·공백 구분
-            숫자열을 자동 추출합니다.
+          <p className="text-[11px] leading-relaxed text-slate-500">
+            <code className="font-mono text-slate-700">String.fromCharCode(115, 99...)</code>,{' '}
+            <code className="font-mono text-slate-700">CHAR(65)+CHAR(66)</code> 또는 쉼표·공백
+            구분 숫자열을 자동 추출합니다.
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <button type="button" onClick={() => onAction('hex-decode')} className={PRIMARY_BUTTON}>
@@ -271,7 +260,7 @@ export function OptionsPanel({
             <button
               type="button"
               onClick={() => onAction('charcode-decode')}
-              className={EMERALD_BUTTON}
+              className={PRIMARY_BUTTON}
             >
               CharCode → 텍스트
             </button>

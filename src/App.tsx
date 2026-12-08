@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, ClipboardPaste, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
+import { ChevronRight, ClipboardPaste, RotateCcw, Trash2 } from 'lucide-react';
 import { Header } from './components/Header';
 import { HelpModal } from './components/HelpModal';
 import { InquiryModal } from './components/InquiryModal';
@@ -348,27 +348,24 @@ function App() {
   const inputUsagePercent = Math.min(100, (inputBytes / MAX_INPUT_BYTES) * 100);
 
   return (
-    <div className="flex min-h-screen flex-col bg-soc-bg font-sans text-slate-200">
+    <div className="flex min-h-screen flex-col bg-soc-bg font-sans text-slate-800">
       <Header
         onOpenHelp={() => setHelpOpen(true)}
         onOpenInquiry={() => setInquiryOpen(true)}
       />
 
-      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-4 sm:px-6">
-        <section className="flex flex-col justify-between gap-3 rounded-xl border border-soc-border bg-soc-panel p-3 lg:flex-row lg:items-center">
+      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 px-4 py-4 sm:px-6">
+        <section className="flex flex-col justify-between gap-3 border-b border-soc-border pb-3 lg:flex-row lg:items-center">
           <TabBar activeTab={tab} onChange={setTab} />
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 flex items-center gap-1 text-xs font-medium text-slate-400">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              샘플 프리셋:
-            </span>
+            <span className="mr-1 text-[11px] font-medium text-slate-400">샘플</span>
             {PRESETS[tab].map((preset) => (
               <button
                 key={preset.id}
                 type="button"
                 onClick={() => handlePreset(preset)}
-                className="rounded-lg border border-cyan-500/30 bg-slate-800/90 px-2.5 py-1.5 text-xs text-cyan-300 transition hover:bg-slate-700"
+                className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] text-slate-600 transition hover:border-slate-400 hover:text-slate-900"
               >
                 {preset.label}
               </button>
@@ -376,21 +373,21 @@ function App() {
           </div>
         </section>
 
-        <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-soc-border bg-soc-panel px-4 py-2.5">
+        <section className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="flex items-center gap-1 font-semibold text-cyan-400">
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              파이프라인 체인:
+            <span className="flex items-center gap-1 font-medium text-slate-500">
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              파이프라인
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
               {pipeline.map((step, index) => (
                 <Fragment key={`${step}-${index}`}>
-                  {index > 0 ? <span className="font-mono text-slate-600">→</span> : null}
+                  {index > 0 ? <span className="font-mono text-slate-300">→</span> : null}
                   <span
                     className={
                       index === pipeline.length - 1
-                        ? 'rounded border border-cyan-600/60 bg-cyan-950 px-2 py-0.5 font-mono font-semibold text-cyan-300'
-                        : 'rounded border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-slate-300'
+                        ? 'font-mono font-semibold text-slate-900'
+                        : 'font-mono text-slate-500'
                     }
                   >
                     {index}. {step}
@@ -400,41 +397,37 @@ function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={handleChain}
-              className="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/25"
+              className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
             >
-              결과를 입력으로 보내기 (Chain)
+              결과를 입력으로 보내기
             </button>
             <button
               type="button"
               onClick={handleResetAll}
-              className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-700"
+              className="flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              전체 초기화
+              초기화
             </button>
           </div>
         </section>
 
-        <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="flex flex-col gap-4 lg:col-span-5">
-            <div className="flex flex-1 flex-col gap-3 rounded-xl border border-soc-border bg-soc-panel p-4">
+        <div className="grid flex-1 grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="flex flex-col gap-5 lg:col-span-5">
+            <div className="flex flex-1 flex-col gap-4 rounded-lg border border-soc-border bg-white p-4">
               <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="raw-input"
-                  className="flex items-center gap-2 text-sm font-semibold text-white"
-                >
-                  <span className="h-2 w-2 rounded-full bg-cyan-400" />
-                  원본 패킷 / 로그 페이로드 입력
+                <label htmlFor="raw-input" className="text-sm font-medium text-slate-800">
+                  원본 패킷 / 로그 페이로드
                 </label>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={handlePaste}
-                    className="flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-300 transition hover:bg-slate-700"
+                    className="flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
                   >
                     <ClipboardPaste className="h-3 w-3" aria-hidden="true" />
                     붙여넣기
@@ -442,7 +435,7 @@ function App() {
                   <button
                     type="button"
                     onClick={() => handleInputChange('')}
-                    className="flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-400 transition hover:bg-slate-700"
+                    className="flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
                   >
                     <Trash2 className="h-3 w-3" aria-hidden="true" />
                     지우기
@@ -460,8 +453,8 @@ function App() {
                     event.target.value = input;
                   }
                 }}
-                placeholder="분석할 Wireshark Hex Dump, URL 인코딩 로그, Base64 문자열, 또는 CharCode 배열을 입력하세요..."
-                className="min-h-[260px] w-full flex-1 resize-y rounded-lg border border-soc-border bg-soc-bg p-3 font-mono text-xs leading-relaxed text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 sm:text-sm lg:min-h-[340px]"
+                placeholder="Wireshark Hex Dump, URL 인코딩 로그, Base64 또는 CharCode 배열을 입력하세요..."
+                className="min-h-[260px] w-full flex-1 resize-y rounded-md border border-slate-300 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-1 focus:ring-teal-600 sm:text-sm lg:min-h-[340px]"
               />
 
               <MetricBar
@@ -477,19 +470,19 @@ function App() {
               />
 
               <div className="flex items-center gap-2" title="단일 입력 최대 2MB">
-                <div className="h-1 flex-1 overflow-hidden rounded-full bg-slate-800">
+                <div className="h-0.5 flex-1 overflow-hidden rounded-full bg-slate-200">
                   <div
                     className={`h-full transition-all ${
                       inputUsagePercent > 90
                         ? 'bg-rose-500'
                         : inputUsagePercent > 70
                           ? 'bg-amber-500'
-                          : 'bg-cyan-500'
+                          : 'bg-teal-600'
                     }`}
                     style={{ width: `${inputUsagePercent}%` }}
                   />
                 </div>
-                <span className="font-mono text-[10px] text-slate-500">
+                <span className="font-mono text-[10px] text-slate-400">
                   {inputUsagePercent.toFixed(1)}% / 2MB
                 </span>
               </div>
@@ -509,7 +502,7 @@ function App() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 lg:col-span-7">
+          <div className="flex flex-col gap-5 lg:col-span-7">
             <OutputPanel
               output={output}
               lastAction={lastAction}
@@ -530,10 +523,10 @@ function App() {
         </div>
       </main>
 
-      <footer className="mx-auto w-full max-w-[1600px] px-4 pb-5 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-soc-border pt-3 text-[11px] text-slate-500">
-          <span>SecuDecode SOC Workstation · 모든 분석은 브라우저 메모리에서만 수행됩니다.</span>
-          <span className="font-mono">Zero-Server-Transmission · v1.0</span>
+      <footer className="mx-auto w-full max-w-[1440px] px-4 pb-5 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-soc-border pt-3 text-[11px] text-slate-400">
+          <span>SecuDecode SOC Workstation · 분석은 브라우저 메모리에서만 수행됩니다.</span>
+          <span className="font-mono">local-only · v1.0</span>
         </div>
       </footer>
 

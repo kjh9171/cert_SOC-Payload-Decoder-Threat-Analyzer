@@ -9,19 +9,19 @@ interface ToneStyle {
 
 const TONE_STYLES: Record<ToastTone, ToneStyle> = {
   success: {
-    container: 'border-emerald-500/60 bg-emerald-950/95 text-emerald-200',
+    container: 'border-emerald-300 bg-emerald-50 text-emerald-800',
     icon: CheckCircle2,
   },
   warning: {
-    container: 'border-amber-500/60 bg-amber-950/95 text-amber-200',
+    container: 'border-amber-300 bg-amber-50 text-amber-800',
     icon: AlertTriangle,
   },
   error: {
-    container: 'border-rose-500/60 bg-rose-950/95 text-rose-200',
+    container: 'border-rose-300 bg-rose-50 text-rose-800',
     icon: XCircle,
   },
   info: {
-    container: 'border-cyan-500/60 bg-slate-900/95 text-cyan-200',
+    container: 'border-cyan-300 bg-cyan-50 text-cyan-800',
     icon: Info,
   },
 };

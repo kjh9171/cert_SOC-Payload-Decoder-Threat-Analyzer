@@ -143,14 +143,14 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
       onClose={onClose}
       title="관리자에게 문의하기"
       subtitle="작성한 문의는 보안 릴레이를 거쳐 관리자 텔레그램으로 전달됩니다."
-      maxWidthClass="max-w-xl"
+      maxWidthClass="max-w-lg"
       footer={
         <>
           <button
             type="button"
             onClick={handleCopy}
             disabled={sending}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             문의 문구 복사
@@ -159,7 +159,7 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
             type="button"
             onClick={handleSubmit}
             disabled={sending}
-            className="flex items-center gap-1.5 rounded-lg bg-cyan-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex items-center gap-1.5 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {sending ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -174,11 +174,11 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
       <div className="flex flex-col gap-4 text-sm">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5 text-xs">
-            <span className="font-medium text-slate-300">문의 분류</span>
+            <span className="font-medium text-slate-600">문의 분류</span>
             <select
               value={category}
               onChange={(event) => setCategory(event.target.value as InquiryCategory)}
-              className="rounded-lg border border-soc-border bg-soc-bg px-3 py-2 text-xs text-slate-200 outline-none focus:border-cyan-500"
+              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
             >
               {CATEGORIES.map((item) => (
                 <option key={item} value={item}>
@@ -189,7 +189,7 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
           </label>
 
           <label className="flex flex-col gap-1.5 text-xs">
-            <span className="font-medium text-slate-300">
+            <span className="font-medium text-slate-600">
               이름 <span className="text-rose-400">*</span>
             </span>
             <input
@@ -200,12 +200,12 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
               required
               onChange={(event) => setName(event.target.value)}
               placeholder="이름"
-              className="rounded-lg border border-soc-border bg-soc-bg px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-500"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600"
             />
           </label>
 
           <label className="flex flex-col gap-1.5 text-xs">
-            <span className="font-medium text-slate-300">회사명 / 소속</span>
+            <span className="font-medium text-slate-600">회사명 / 소속</span>
             <input
               type="text"
               value={company}
@@ -213,12 +213,12 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
               autoComplete="organization"
               onChange={(event) => setCompany(event.target.value)}
               placeholder="회사명 또는 소속 (선택)"
-              className="rounded-lg border border-soc-border bg-soc-bg px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-500"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600"
             />
           </label>
 
           <label className="flex flex-col gap-1.5 text-xs">
-            <span className="font-medium text-slate-300">
+            <span className="font-medium text-slate-600">
               이메일 <span className="text-rose-400">*</span>
             </span>
             <input
@@ -229,25 +229,25 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
               required
               onChange={(event) => setEmail(event.target.value)}
               placeholder="답변 받을 이메일 주소"
-              className="rounded-lg border border-soc-border bg-soc-bg px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-500"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600"
             />
           </label>
 
           <label className="flex flex-col gap-1.5 text-xs sm:col-span-2">
-            <span className="font-medium text-slate-300">추가 연락처 (선택)</span>
+            <span className="font-medium text-slate-600">전화번호 (선택)</span>
             <input
               type="text"
               value={contact}
               maxLength={120}
               onChange={(event) => setContact(event.target.value)}
-              placeholder="텔레그램 ID 또는 전화번호"
-              className="rounded-lg border border-soc-border bg-soc-bg px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-500"
+              placeholder="연락 가능한 전화번호"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600"
             />
           </label>
         </div>
 
         <label className="flex flex-col gap-1.5 text-xs">
-          <span className="flex items-center justify-between font-medium text-slate-300">
+          <span className="flex items-center justify-between font-medium text-slate-600">
             <span>문의 내용</span>
             <span className="font-mono text-[11px] text-slate-500">{message.length} / 1500</span>
           </span>
@@ -256,16 +256,16 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
             maxLength={1500}
             onChange={(event) => setMessage(event.target.value)}
             placeholder="기능 문의, 버그 상황, 재현 절차 등을 입력해 주세요. 민감한 패킷 원문이나 비밀번호는 포함하지 마세요."
-            className="min-h-[150px] resize-y rounded-lg border border-soc-border bg-soc-bg p-3 font-sans text-xs leading-relaxed text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500"
+            className="min-h-[150px] resize-y rounded-md border border-slate-300 bg-white p-3 font-sans text-xs leading-relaxed text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-1 focus:ring-teal-600"
           />
         </label>
 
-        <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-soc-border bg-soc-bg p-2.5 text-xs text-slate-300">
+        <label className="flex cursor-pointer items-start gap-2 text-xs text-slate-500">
           <input
             type="checkbox"
             checked={includeContext}
             onChange={(event) => setIncludeContext(event.target.checked)}
-            className="mt-0.5 rounded border-slate-600 bg-slate-800 text-cyan-500"
+            className="mt-0.5 accent-teal-700"
           />
           <span>앱 버전과 현재 페이지 경로를 문의에 함께 첨부합니다.</span>
         </label>
@@ -284,8 +284,8 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
           </label>
         </div>
 
-        <div className="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-950/30 p-3 text-[11px] leading-relaxed text-emerald-200/90">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-2 border-t border-soc-border pt-3 text-[11px] text-slate-500">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>문의 내용은 관리자에게 전달됩니다.</span>
         </div>
       </div>
