@@ -208,10 +208,7 @@ export function InquiryModal({ open, onClose, notify }: InquiryModalProps) {
 
         <div className="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-950/30 p-3 text-[11px] leading-relaxed text-emerald-200/90">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            문의 내용은 관리자 텔레그램으로 전달됩니다. 비밀번호·세션 토큰·민감한 페이로드 원문은
-            첨부하지 마세요.
-          </span>
+          <span>문의 내용은 관리자에게 전달됩니다.</span>
         </div>
       </div>
     </Modal>
